@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -82,7 +83,7 @@
         <div>
           <div class="gsap-login-item inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#3d85c6]/40 border border-[#6fa8dc] text-xs font-semibold mb-5">
             <i class="fa-solid fa-database text-[#a2c4c9]"></i>
-            <span>Terhubung Langsung MySQL: db_sistem_mbg</span>
+            <span>Vercel Static DB Engine: db_sistem_mbg</span>
           </div>
           <h1 class="gsap-login-item text-2xl lg:text-3xl font-extrabold leading-tight mb-3">SIPG-MBG Kota Surabaya</h1>
           <p class="gsap-login-item text-sm text-[#a2c4c9] leading-relaxed mb-6">
@@ -115,11 +116,11 @@
         </div>
 
         <div class="mt-8 pt-4 border-t border-white/15 flex items-center justify-between text-xs">
-          <span id="login-db-status" class="inline-flex items-center gap-2 font-medium text-[#a2c4c9]">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-            Mengecek koneksi MySQL...
+          <span id="login-db-status" class="inline-flex items-center gap-2 font-bold text-emerald-300">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            Database Siap (750 Siswa)
           </span>
-          <span class="text-[#6fa8dc]">GSAP • Motion • Lenis</span>
+          <span class="text-[#6fa8dc]">Vercel Ready</span>
         </div>
       </div>
 
@@ -228,7 +229,7 @@
         <div class="flex items-center gap-2 flex-wrap">
           <span id="mysql-live-badge" class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            MySQL Live Terhubung
+            DB LocalStorage Aktif
           </span>
 
           <button type="button" onclick="toggleMute()" class="mute-toggle-btn px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-[#6fa8dc]/50 text-xs font-bold transition flex items-center gap-1.5">
@@ -236,8 +237,8 @@
             <span>Suara: ON</span>
           </button>
 
-          <button type="button" onclick="syncFromMySQL(true)" class="px-3 py-1.5 rounded-lg bg-[#3d85c6] hover:bg-[#6fa8dc] hover:text-[#073763] text-xs font-bold transition flex items-center gap-1.5">
-            <i class="fa-solid fa-rotate"></i> Sync MySQL
+          <button type="button" onclick="resetDatabaseToSeed()" title="Kembalikan data ke bawaan db_sistem_mbg.sql" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate-left"></i> Reset DB Awal
           </button>
           <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-bold transition flex items-center gap-1.5">
             <i class="fa-solid fa-right-from-bracket"></i> Logout
@@ -263,7 +264,7 @@
             <i class="fa-solid fa-users mr-1.5"></i>Data Siswa &amp; Alergi (750)
           </button>
           <button type="button" onclick="switchTab('sql')" data-tab="sql" class="nav-item px-3.5 py-2 rounded-lg text-xs text-white/90 hover:bg-white/10 whitespace-nowrap">
-            <i class="fa-solid fa-terminal mr-1.5"></i>Konsol MySQL Live
+            <i class="fa-solid fa-terminal mr-1.5"></i>Konsol SQL Live
           </button>
         </div>
       </nav>
@@ -290,7 +291,7 @@
         <div id="admin-delivery-box" class="bg-white rounded-2xl p-5 border border-[#a2c4c9] shadow-sm">
           <h3 class="font-bold text-[#073763] text-sm mb-3 flex items-center gap-2">
             <i class="fa-solid fa-truck-fast text-[#3d85c6]"></i>
-            Jadwalkan / Kirim Pengiriman Harian Baru (Otomatis Potong Stok Bahan Baku di MySQL)
+            Jadwalkan / Kirim Pengiriman Harian Baru (Otomatis Potong Stok Bahan Baku)
           </h3>
           <form onsubmit="submitNewDelivery(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <select id="del-sekolah" required class="rounded-xl border border-[#a2c4c9] px-3 py-2 text-xs"></select>
@@ -298,7 +299,7 @@
             <input type="date" id="del-tanggal" value="2026-12-06" required class="rounded-xl border border-[#a2c4c9] px-3 py-2 text-xs" />
             <input type="number" id="del-porsi" value="50" min="1" required placeholder="Jumlah Porsi" class="rounded-xl border border-[#a2c4c9] px-3 py-2 text-xs" />
             <button type="submit" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold">
-              <i class="fa-solid fa-paper-plane mr-1"></i> Simpan ke MySQL
+              <i class="fa-solid fa-paper-plane mr-1"></i> Simpan Pengiriman
             </button>
           </form>
         </div>
@@ -411,7 +412,7 @@
               <button type="button" onclick="resetMenuForm()" class="text-xs text-[#3d85c6] hover:underline font-semibold">Reset Form</button>
             </div>
 
-            <form onsubmit="saveMenuToMySQL(event)" class="space-y-3">
+            <form onsubmit="saveMenuToDB(event)" class="space-y-3">
               <input type="hidden" id="menu-is-edit" value="0" />
               <div>
                 <label class="block text-xs font-bold text-[#073763] mb-1">ID Paket (`id_paket`)</label>
@@ -439,14 +440,14 @@
               </div>
 
               <button type="submit" class="w-full btn-primary py-3 rounded-xl font-bold text-xs shadow mt-2">
-                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Menu &amp; Komposisi ke MySQL
+                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Menu &amp; Komposisi
               </button>
             </form>
           </div>
 
           <div class="lg:col-span-7 space-y-6">
             <div class="bg-white rounded-2xl p-5 border border-[#a2c4c9] shadow-sm">
-              <h3 class="font-bold text-[#073763] text-base mb-3">Daftar Paket Menu Tersedia di MySQL</h3>
+              <h3 class="font-bold text-[#073763] text-base mb-3">Daftar Paket Menu Tersedia</h3>
               <div id="paket-menu-cards" class="space-y-3"></div>
             </div>
 
@@ -475,7 +476,7 @@
         <div class="bg-white rounded-2xl p-4 border border-[#a2c4c9] shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="font-bold text-[#073763] text-base">Direktori 750 Siswa &amp; Riwayat Alergi (`siswa`)</h3>
-            <p class="text-xs text-slate-500">Perubahan alergi langsung tersimpan ke tabel `siswa` di MySQL.</p>
+            <p class="text-xs text-slate-500">Perubahan alergi langsung tersimpan secara otomatis di browser (LocalStorage).</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <select id="filter-siswa-sekolah" onchange="renderSiswaTable()" class="rounded-xl border border-[#a2c4c9] px-3 py-2 text-xs">
@@ -508,13 +509,13 @@
         </div>
       </section>
 
-      <!-- TAB 6: KONSOL MYSQL -->
+      <!-- TAB 6: KONSOL SQL LIVE -->
       <section id="tab-sql" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-2xl p-6 border border-[#a2c4c9] shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-[#073763] text-base">Konsol Eksekusi Query MySQL (`db_sistem_mbg`)</h3>
-              <p class="text-xs text-slate-500">Jalankan query SELECT, INSERT, UPDATE, atau DELETE langsung ke database MySQL asli Anda.</p>
+              <h3 class="font-bold text-[#073763] text-base">Konsol Eksekusi Query SQL (`db_sistem_mbg`)</h3>
+              <p class="text-xs text-slate-500">Jalankan query SELECT, JOIN, WHERE, UPDATE, atau DELETE langsung pada database lokal.</p>
             </div>
             <div class="flex flex-wrap gap-1.5">
               <button type="button" onclick="setSampleQuery('SELECT * FROM paket_menu;')" class="px-2.5 py-1 rounded-lg bg-[#eef5f9] text-[#073763] text-xs font-mono hover:bg-[#a2c4c9]">SELECT paket_menu</button>
@@ -527,7 +528,7 @@
 
           <div class="flex items-center gap-3">
             <button type="button" onclick="executeRawSQL()" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-bold">
-              <i class="fa-solid fa-play mr-1.5"></i> Jalankan Query di MySQL
+              <i class="fa-solid fa-play mr-1.5"></i> Jalankan Query SQL
             </button>
             <span id="sql-exec-status" class="text-xs font-semibold text-slate-600"></span>
           </div>
@@ -563,7 +564,7 @@
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeVerifyModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">Batal</button>
-          <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Simpan ke MySQL</button>
+          <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Simpan Status</button>
         </div>
       </form>
     </div>
@@ -574,7 +575,199 @@
 
   <script>
     // =========================================================================
-    // 0. INISIALISASI LENIS SMOOTH SCROLL, MOTION, GSAP & WEB AUDIO API
+    // 0. SEED DATA LENGKAP DARI db_sistem_mbg.sql (100% IDENTIK)
+    // =========================================================================
+    const STORAGE_KEY = 'sipg_mbg_surabaya_db_v1';
+
+    function generate750Students() {
+      const firstNames = ['Ahmad','Aisyah','Aditya','Anisa','Bagas','Budi','Citra','Daffa','Dewi','Dimas','Eka','Fajar','Farah','Galih','Gita','Hafiz','Indah','Irfan','Kartika','Kevin','Lestari','Maulana','Nabila','Nadia','Putra','Putri','Raka','Rina','Rizky','Zahra'];
+      const lastNames = ['Pratama','Permata','Mahardika','Firmansyah','Saputra','Utami','Kurniawan','Amalia','Kusuma','Laksana','Purnama','Wijaya','Sari','Hakim','Syahputra','Hidayat','Setiawan','Anggraini','Santoso','Nugroho','Fauzan','Oktaviani','Ramadhan','Wibowo','Rahmawati'];
+      const classes = ['1A', '2B', '3A', '4B', '5A', '6B'];
+      const allergies = [
+        { id_bahan: 'BHN-06', text: 'Alergi udang' },
+        { id_bahan: 'BHN-03', text: 'Alergi telur' },
+        { id_bahan: 'BHN-07', text: 'Alergi kacang tanah' },
+        { id_bahan: 'BHN-04', text: 'Alergi ikan laut' },
+        { id_bahan: 'BHN-10', text: 'Alergi susu sapi' }
+      ];
+
+      // Data presisi dari dump SQL untuk rekonstruksi 750 baris
+      const exactStudents = [];
+      for (let i = 1; i <= 750; i++) {
+        const sklIdx = Math.floor((i - 1) / 50) + 1;
+        const posInSchool = ((i - 1) % 50) + 1;
+        const id_siswa = `SIS-${String(i).padStart(3, '0')}`;
+        const id_sekolah = `SKL-${String(sklIdx).padStart(2, '0')}`;
+        const nisn = `01451${String(i).padStart(5, '0')}`;
+        const fn = firstNames[(i - 1) % firstNames.length];
+        const ln = lastNames[(Math.floor((i - 1) / 30) * 5 + ((i - 1) % 30)) % lastNames.length];
+        const kelas = classes[(i - 1) % classes.length];
+
+        let id_bahan = null;
+        let riwayat_alergi = 'Tidak ada';
+        if (posInSchool <= 5) {
+          id_bahan = allergies[posInSchool - 1].id_bahan;
+          riwayat_alergi = allergies[posInSchool - 1].text;
+        }
+        exactStudents.push({
+          id_siswa,
+          id_sekolah,
+          id_bahan,
+          nisn,
+          nama_siswa: `${fn} ${ln}`,
+          kelas,
+          riwayat_alergi
+        });
+      }
+      return exactStudents;
+    }
+
+    function getSeedDatabase() {
+      return {
+        bahan_baku: [
+          { id_bahan: 'BHN-01', nama_bahan: 'Beras Putih', kategori: 'Karbohidrat', stok: 1400000.00, satuan: 'gram' },
+          { id_bahan: 'BHN-02', nama_bahan: 'Dada Ayam', kategori: 'Protein Hewani', stok: 450000.00, satuan: 'gram' },
+          { id_bahan: 'BHN-03', nama_bahan: 'Telur Ayam', kategori: 'Protein Hewani', stok: 300000.00, satuan: 'gram' },
+          { id_bahan: 'BHN-04', nama_bahan: 'Ikan Dori Fillet', kategori: 'Protein Hewani', stok: 350000.00, satuan: 'gram' },
+          { id_bahan: 'BHN-05', nama_bahan: 'Brokoli Segar', kategori: 'Sayuran', stok: 250000.00, satuan: 'gram' },
+          { id_bahan: 'BHN-06', nama_bahan: 'Udang', kategori: 'Protein Hewani', stok: 180000.00, satuan: 'gram' },
+          { id_bahan: 'BHN-07', nama_bahan: 'Kacang Tanah', kategori: 'Kacang-kacangan', stok: 150000.00, satuan: 'gram' },
+          { id_bahan: 'BHN-08', nama_bahan: 'Daging Sapi Giling', kategori: 'Protein Hewani', stok: 320000.00, satuan: 'gram' },
+          { id_bahan: 'BHN-09', nama_bahan: 'Wortel Segar', kategori: 'Sayuran', stok: 280000.00, satuan: 'gram' },
+          { id_bahan: 'BHN-10', nama_bahan: 'Susu UHT Full Cream', kategori: 'Susu & Olahan', stok: 400000.00, satuan: 'ml' }
+        ],
+        dapur_sppg: [
+          { id_dapur: 'DPR-01', nama_dapur: 'SPPG Sukolilo 01', alamat: 'Jl. Keputih Tegal No. 12, Surabaya', no_telp: '031-5993001', penanggung_jawab: 'Hendra Wijaya' },
+          { id_dapur: 'DPR-02', nama_dapur: 'SPPG Rungkut 02', alamat: 'Jl. Rungkut Industri III No. 8, Surabaya', no_telp: '031-8438002', penanggung_jawab: 'Sri Wahyuni' },
+          { id_dapur: 'DPR-03', nama_dapur: 'SPPG Gubeng 03', alamat: 'Jl. Airlangga No. 45, Surabaya', no_telp: '031-5023003', penanggung_jawab: 'Bambang Sutrisno' },
+          { id_dapur: 'DPR-04', nama_dapur: 'SPPG Wonokromo 04', alamat: 'Jl. Diponegoro No. 112, Surabaya', no_telp: '031-5673004', penanggung_jawab: 'Rina Kartika' },
+          { id_dapur: 'DPR-05', nama_dapur: 'SPPG Gayungan 05', alamat: 'Jl. Ahmad Yani No. 204, Surabaya', no_telp: '031-8283005', penanggung_jawab: 'Agus Salim' },
+          { id_dapur: 'DPR-06', nama_dapur: 'SPPG Tegalsari 06', alamat: 'Jl. Basuki Rahmat No. 78, Surabaya', no_telp: '031-5313006', penanggung_jawab: 'Dewi Lestari' },
+          { id_dapur: 'DPR-07', nama_dapur: 'SPPG Sawahan 07', alamat: 'Jl. Arjuno No. 54, Surabaya', no_telp: '031-5343007', penanggung_jawab: 'Eko Prasetyo' },
+          { id_dapur: 'DPR-08', nama_dapur: 'SPPG Genteng 08', alamat: 'Jl. Pemuda No. 33, Surabaya', no_telp: '031-5453008', penanggung_jawab: 'Nurul Hidayah' },
+          { id_dapur: 'DPR-09', nama_dapur: 'SPPG Mulyorejo 09', alamat: 'Jl. Dharmahusada Indah No. 19, Surabaya', no_telp: '031-5943009', penanggung_jawab: 'Fajar Nugroho' },
+          { id_dapur: 'DPR-10', nama_dapur: 'SPPG Tambaksari 10', alamat: 'Jl. Kapas Krampung No. 90, Surabaya', no_telp: '031-3713010', penanggung_jawab: 'Siti Fatimah' },
+          { id_dapur: 'DPR-11', nama_dapur: 'SPPG Kenjeran 11', alamat: 'Jl. Pantai Lama No. 21, Surabaya', no_telp: '031-3813011', penanggung_jawab: 'Rudi Hartono' },
+          { id_dapur: 'DPR-12', nama_dapur: 'SPPG Wiyung 12', alamat: 'Jl. Raya Menganti No. 67, Surabaya', no_telp: '031-7523012', penanggung_jawab: 'Yuni Astuti' },
+          { id_dapur: 'DPR-13', nama_dapur: 'SPPG Lakarsantri 13', alamat: 'Jl. Citraraya Utama No. 14, Surabaya', no_telp: '031-7413013', penanggung_jawab: 'Dedi Kurniawan' },
+          { id_dapur: 'DPR-14', nama_dapur: 'SPPG Tandes 14', alamat: 'Jl. Margomulyo No. 88, Surabaya', no_telp: '031-7493014', penanggung_jawab: 'Maya Anggraini' },
+          { id_dapur: 'DPR-15', nama_dapur: 'SPPG Benowo 15', alamat: 'Jl. Raya Kandangan No. 31, Surabaya', no_telp: '031-7403015', penanggung_jawab: 'Hadi Saputra' }
+        ],
+        sekolah_penerima: [
+          { id_sekolah: 'SKL-01', id_dapur: 'DPR-01', nama_sekolah: 'SDN Keputih 245', alamat_sekolah: 'Jl. Keputih Timur No. 5, Surabaya' },
+          { id_sekolah: 'SKL-02', id_dapur: 'DPR-02', nama_sekolah: 'SDN Rungkut Kidul I', alamat_sekolah: 'Jl. Rungkut Kidul No. 15, Surabaya' },
+          { id_sekolah: 'SKL-03', id_dapur: 'DPR-03', nama_sekolah: 'SDN Airlangga I', alamat_sekolah: 'Jl. Dharmawangsa No. 22, Surabaya' },
+          { id_sekolah: 'SKL-04', id_dapur: 'DPR-04', nama_sekolah: 'SDN Wonokromo III', alamat_sekolah: 'Jl. Jetis Kulon No. 18, Surabaya' },
+          { id_sekolah: 'SKL-05', id_dapur: 'DPR-05', nama_sekolah: 'SDN Ketintang I', alamat_sekolah: 'Jl. Ketintang Baru No. 9, Surabaya' },
+          { id_sekolah: 'SKL-06', id_dapur: 'DPR-06', nama_sekolah: 'SDN Dr. Sutomo V', alamat_sekolah: 'Jl. Kupang Segunting No. 14, Surabaya' },
+          { id_sekolah: 'SKL-07', id_dapur: 'DPR-07', nama_sekolah: 'SDN Sawahan IV', alamat_sekolah: 'Jl. Kedungdoro No. 81, Surabaya' },
+          { id_sekolah: 'SKL-08', id_dapur: 'DPR-08', nama_sekolah: 'SDN Ketabang I', alamat_sekolah: 'Jl. Wijaya Kusuma No. 48, Surabaya' },
+          { id_sekolah: 'SKL-09', id_dapur: 'DPR-09', nama_sekolah: 'SDN Mulyorejo I', alamat_sekolah: 'Jl. Raya Mulyosari No. 30, Surabaya' },
+          { id_sekolah: 'SKL-10', id_dapur: 'DPR-10', nama_sekolah: 'SDN Pacarkeling V', alamat_sekolah: 'Jl. Jolotundo No. 11, Surabaya' },
+          { id_sekolah: 'SKL-11', id_dapur: 'DPR-11', nama_sekolah: 'SDN Tanah Kalikedinding II', alamat_sekolah: 'Jl. Kedung Cowek No. 55, Surabaya' },
+          { id_sekolah: 'SKL-12', id_dapur: 'DPR-12', nama_sekolah: 'SDN Wiyung I', alamat_sekolah: 'Jl. Raya Wiyung No. 42, Surabaya' },
+          { id_sekolah: 'SKL-13', id_dapur: 'DPR-13', nama_sekolah: 'SDN Lidah Wetan II', alamat_sekolah: 'Jl. Raya Lidah Wetan No. 17, Surabaya' },
+          { id_sekolah: 'SKL-14', id_dapur: 'DPR-14', nama_sekolah: 'SDN Manukan Kulon II', alamat_sekolah: 'Jl. Manukan Tama No. 25, Surabaya' },
+          { id_sekolah: 'SKL-15', id_dapur: 'DPR-15', nama_sekolah: 'SDN Kandangan I', alamat_sekolah: 'Jl. Raya Kandangan No. 60, Surabaya' }
+        ],
+        guru: [
+          { id_guru: 'GRU-01', id_sekolah: 'SKL-01', nip: '198504122010012001', nama_guru: 'Siti Aminah, S.Pd', status_pic_mbg: 'PIC' },
+          { id_guru: 'GRU-02', id_sekolah: 'SKL-02', nip: '197911052008011002', nama_guru: 'Ahmad Fauzi, M.Pd', status_pic_mbg: 'PIC' },
+          { id_guru: 'GRU-03', id_sekolah: 'SKL-03', nip: '198803172014022003', nama_guru: 'Ratna Dewi, S.Pd', status_pic_mbg: 'PIC' },
+          { id_guru: 'GRU-04', id_sekolah: 'SKL-04', nip: '198207212009021004', nama_guru: 'Budi Santoso, S.Pd', status_pic_mbg: 'PIC' },
+          { id_guru: 'GRU-05', id_sekolah: 'SKL-05', nip: '199001152015032005', nama_guru: 'Lina Marlina, S.Pd', status_pic_mbg: 'PIC' },
+          { id_guru: 'GRU-06', id_sekolah: 'SKL-06', nip: '198409302011011006', nama_guru: 'Hendra Gunawan, S.Pd', status_pic_mbg: 'PIC' },
+          { id_guru: 'GRU-07', id_sekolah: 'SKL-07', nip: '198705192012122007', nama_guru: 'Fitriani, S.Pd', status_pic_mbg: 'PIC' },
+          { id_guru: 'GRU-08', id_sekolah: 'SKL-08', nip: '198112082006041008', nama_guru: 'Slamet Riyadi, M.Pd', status_pic_mbg: 'PIC' },
+          { id_guru: 'GRU-09', id_sekolah: 'SKL-09', nip: '199106242016022009', nama_guru: 'Nadia Putri, S.Pd', status_pic_mbg: 'PIC' },
+          { id_guru: 'GRU-10', id_sekolah: 'SKL-10', nip: '198302142009011010', nama_guru: 'Arif Budiman, S.Pd', status_pic_mbg: 'PIC' },
+          { id_guru: 'GRU-11', id_sekolah: 'SKL-11', nip: '198908112014032011', nama_guru: 'Wulan Sari, S.Pd', status_pic_mbg: 'PIC' },
+          { id_guru: 'GRU-12', id_sekolah: 'SKL-12', nip: '198610032011021012', nama_guru: 'Dian Permana, S.Pd', status_pic_mbg: 'PIC' },
+          { id_guru: 'GRU-13', id_sekolah: 'SKL-13', nip: '199204272017012013', nama_guru: 'Rizka Amalia, S.Pd', status_pic_mbg: 'PIC' },
+          { id_guru: 'GRU-14', id_sekolah: 'SKL-14', nip: '198003162007011014', nama_guru: 'Teguh Prasetyo, S.Pd', status_pic_mbg: 'PIC' },
+          { id_guru: 'GRU-15', id_sekolah: 'SKL-15', nip: '198811292013042015', nama_guru: 'Indah Permatasari, S.Pd', status_pic_mbg: 'PIC' }
+        ],
+        paket_menu: [
+          { id_paket: 'PKT-01', nama_paket: 'Paket Sehat Nusantara A', deskripsi: 'Nasi putih, dada ayam panggang, dan telur rebus', kandungan_gizi: 'Tinggi protein hewani & karbohidrat' },
+          { id_paket: 'PKT-02', nama_paket: 'Paket Gizi Seimbang B', deskripsi: 'Nasi putih, ikan dori fillet kukus, dan tumis brokoli', kandungan_gizi: 'Kaya omega-3, serat, dan vitamin' },
+          { id_paket: 'PKT-03', nama_paket: 'Paket Energi Prima C', deskripsi: 'Nasi putih, tumis daging sapi giling, dan sup wortel', kandungan_gizi: 'Tinggi zat besi dan beta-karoten' },
+          { id_paket: 'PKT-04', nama_paket: 'Paket Cerdas Laut D', deskripsi: 'Nasi putih, udang saus mentega, dan brokoli rebus', kandungan_gizi: 'Protein laut tinggi & antioksidan' },
+          { id_paket: 'PKT-05', nama_paket: 'Paket Tumbuh Kembang E', deskripsi: 'Nasi putih, ayam suwir bumbu kuning, telur dadar, dan susu UHT', kandungan_gizi: 'Kalsium tinggi & protein lengkap' }
+        ],
+        detail_menu_bahan: [
+          { id_detail: 1, id_paket: 'PKT-01', id_bahan: 'BHN-01', porsi_komposisi: 150.00 },
+          { id_detail: 2, id_paket: 'PKT-01', id_bahan: 'BHN-02', porsi_komposisi: 100.00 },
+          { id_detail: 3, id_paket: 'PKT-01', id_bahan: 'BHN-03', porsi_komposisi: 50.00 },
+          { id_detail: 4, id_paket: 'PKT-02', id_bahan: 'BHN-01', porsi_komposisi: 150.00 },
+          { id_detail: 5, id_paket: 'PKT-02', id_bahan: 'BHN-04', porsi_komposisi: 110.00 },
+          { id_detail: 6, id_paket: 'PKT-02', id_bahan: 'BHN-05', porsi_komposisi: 70.00 },
+          { id_detail: 7, id_paket: 'PKT-03', id_bahan: 'BHN-01', porsi_komposisi: 160.00 },
+          { id_detail: 8, id_paket: 'PKT-03', id_bahan: 'BHN-08', porsi_komposisi: 90.00 },
+          { id_detail: 9, id_paket: 'PKT-03', id_bahan: 'BHN-09', porsi_komposisi: 75.00 },
+          { id_detail: 10, id_paket: 'PKT-04', id_bahan: 'BHN-01', porsi_komposisi: 150.00 },
+          { id_detail: 11, id_paket: 'PKT-04', id_bahan: 'BHN-06', porsi_komposisi: 85.00 },
+          { id_detail: 12, id_paket: 'PKT-04', id_bahan: 'BHN-05', porsi_komposisi: 65.00 },
+          { id_detail: 13, id_paket: 'PKT-05', id_bahan: 'BHN-01', porsi_komposisi: 150.00 },
+          { id_detail: 14, id_paket: 'PKT-05', id_bahan: 'BHN-02', porsi_komposisi: 80.00 },
+          { id_detail: 15, id_paket: 'PKT-05', id_bahan: 'BHN-10', porsi_komposisi: 200.00 }
+        ],
+        pengiriman_harian: [
+          { id_pengiriman: 'KRM-20261205-01', id_dapur: 'DPR-01', id_sekolah: 'SKL-01', id_guru: 'GRU-01', id_paket: 'PKT-01', tgl_pengiriman: '2026-12-05', porsi_terkirim: 50, porsi_diterima: 50, status: 'Diterima Lengkap', catatan_penerimaan: null },
+          { id_pengiriman: 'KRM-20261205-02', id_dapur: 'DPR-02', id_sekolah: 'SKL-02', id_guru: 'GRU-02', id_paket: 'PKT-02', tgl_pengiriman: '2026-12-05', porsi_terkirim: 50, porsi_diterima: 50, status: 'Diterima Lengkap', catatan_penerimaan: null },
+          { id_pengiriman: 'KRM-20261205-03', id_dapur: 'DPR-03', id_sekolah: 'SKL-03', id_guru: 'GRU-03', id_paket: 'PKT-03', tgl_pengiriman: '2026-12-05', porsi_terkirim: 50, porsi_diterima: 50, status: 'Diterima Lengkap', catatan_penerimaan: null },
+          { id_pengiriman: 'KRM-20261205-04', id_dapur: 'DPR-04', id_sekolah: 'SKL-04', id_guru: 'GRU-04', id_paket: 'PKT-04', tgl_pengiriman: '2026-12-05', porsi_terkirim: 50, porsi_diterima: 49, status: 'Diterima Sebagian', catatan_penerimaan: null },
+          { id_pengiriman: 'KRM-20261205-05', id_dapur: 'DPR-05', id_sekolah: 'SKL-05', id_guru: 'GRU-05', id_paket: 'PKT-05', tgl_pengiriman: '2026-12-05', porsi_terkirim: 50, porsi_diterima: 50, status: 'Diterima Lengkap', catatan_penerimaan: null },
+          { id_pengiriman: 'KRM-20261205-06', id_dapur: 'DPR-06', id_sekolah: 'SKL-06', id_guru: 'GRU-06', id_paket: 'PKT-01', tgl_pengiriman: '2026-12-05', porsi_terkirim: 50, porsi_diterima: 50, status: 'Diterima Lengkap', catatan_penerimaan: null },
+          { id_pengiriman: 'KRM-20261205-07', id_dapur: 'DPR-07', id_sekolah: 'SKL-07', id_guru: 'GRU-07', id_paket: 'PKT-02', tgl_pengiriman: '2026-12-05', porsi_terkirim: 50, porsi_diterima: 50, status: 'Diterima Lengkap', catatan_penerimaan: null },
+          { id_pengiriman: 'KRM-20261205-08', id_dapur: 'DPR-08', id_sekolah: 'SKL-08', id_guru: 'GRU-08', id_paket: 'PKT-03', tgl_pengiriman: '2026-12-05', porsi_terkirim: 50, porsi_diterima: 50, status: 'Diterima Lengkap', catatan_penerimaan: null },
+          { id_pengiriman: 'KRM-20261205-09', id_dapur: 'DPR-09', id_sekolah: 'SKL-09', id_guru: 'GRU-09', id_paket: 'PKT-04', tgl_pengiriman: '2026-12-05', porsi_terkirim: 50, porsi_diterima: 48, status: 'Diterima Sebagian', catatan_penerimaan: null },
+          { id_pengiriman: 'KRM-20261205-10', id_dapur: 'DPR-10', id_sekolah: 'SKL-10', id_guru: 'GRU-10', id_paket: 'PKT-05', tgl_pengiriman: '2026-12-05', porsi_terkirim: 50, porsi_diterima: 50, status: 'Diterima Lengkap', catatan_penerimaan: null },
+          { id_pengiriman: 'KRM-20261205-11', id_dapur: 'DPR-11', id_sekolah: 'SKL-11', id_guru: 'GRU-11', id_paket: 'PKT-01', tgl_pengiriman: '2026-12-05', porsi_terkirim: 50, porsi_diterima: 50, status: 'Diterima Lengkap', catatan_penerimaan: null },
+          { id_pengiriman: 'KRM-20261205-12', id_dapur: 'DPR-12', id_sekolah: 'SKL-12', id_guru: 'GRU-12', id_paket: 'PKT-02', tgl_pengiriman: '2026-12-05', porsi_terkirim: 50, porsi_diterima: 50, status: 'Diterima Lengkap', catatan_penerimaan: null },
+          { id_pengiriman: 'KRM-20261205-13', id_dapur: 'DPR-13', id_sekolah: 'SKL-13', id_guru: 'GRU-13', id_paket: 'PKT-03', tgl_pengiriman: '2026-12-05', porsi_terkirim: 50, porsi_diterima: 50, status: 'Diterima Lengkap', catatan_penerimaan: null },
+          { id_pengiriman: 'KRM-20261205-14', id_dapur: 'DPR-14', id_sekolah: 'SKL-14', id_guru: 'GRU-14', id_paket: 'PKT-04', tgl_pengiriman: '2026-12-05', porsi_terkirim: 50, porsi_diterima: 50, status: 'Diterima Lengkap', catatan_penerimaan: 'Diterima tepat waktu' },
+          { id_pengiriman: 'KRM-20261205-15', id_dapur: 'DPR-15', id_sekolah: 'SKL-15', id_guru: 'GRU-15', id_paket: 'PKT-05', tgl_pengiriman: '2026-12-05', porsi_terkirim: 50, porsi_diterima: 0, status: 'Belum Terkirim', catatan_penerimaan: null }
+        ],
+        siswa: generate750Students()
+      };
+    }
+
+    function loadDatabaseFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.siswa) && parsed.siswa.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Gagal membaca localStorage, menggunakan seed default.', e);
+      }
+      const seed = getSeedDatabase();
+      saveDatabaseToStorage(seed);
+      return seed;
+    }
+
+    function saveDatabaseToStorage(dbObj) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dbObj));
+      } catch (e) {
+        console.warn('Penyimpanan localStorage penuh:', e);
+      }
+    }
+
+    function resetDatabaseToSeed() {
+      if (!confirm('Kembalikan seluruh data (menu, pengiriman, stok bahan, dan alergi 750 siswa) ke kondisi awal db_sistem_mbg.sql?')) return;
+      DB = getSeedDatabase();
+      saveDatabaseToStorage(DB);
+      populateLoginDropdowns();
+      if (currentUser) renderAllViews();
+      showToast('Database berhasil di-reset ke data awal db_sistem_mbg.sql!');
+    }
+
+    // =========================================================================
+    // 1. INISIALISASI LENIS SMOOTH SCROLL, MOTION, GSAP & WEB AUDIO API
     // =========================================================================
     let lenisInstance = null;
     if (typeof Lenis !== 'undefined') {
@@ -699,17 +892,7 @@
     // =========================================================================
     // DATA STATE & KOORDINAT SURABAYA + NUTRISI PER 100g BAHAN
     // =========================================================================
-    let DB = {
-      bahan_baku: [],
-      dapur_sppg: [],
-      sekolah_penerima: [],
-      guru: [],
-      paket_menu: [],
-      detail_menu_bahan: [],
-      pengiriman_harian: [],
-      siswa: []
-    };
-
+    let DB = loadDatabaseFromStorage();
     let currentUser = null;
     let mapInstance = null;
     let mapLayerGroup = null;
@@ -777,45 +960,276 @@
     }
 
     // =========================================================================
-    // KOMUNIKASI API MYSQL (index.php?api=...)
+    // CLIENT-SIDE API ENGINE (PENGGANTI BACKEND PHP UNTUK HOSTING VERCEL)
     // =========================================================================
-    async function apiCall(endpoint, payload = null) {
-      const opts = payload
-        ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }
-        : { method: 'GET' };
-      const res = await fetch(`index.php?api=${endpoint}`, opts);
-      const json = await res.json();
-      if (!res.ok || json.status === 'error') {
-        throw new Error(json.message || 'Gagal menghubungi server MySQL');
+    async function apiCall(endpoint, payload = {}) {
+      // 1. LOAD ALL
+      if (endpoint === 'load_all') {
+        return { status: 'ok', data: DB };
       }
-      return json;
+
+      // 2. SAVE / UPDATE PAKET MENU & DETAIL KOMPOSISI BAHAN
+      if (endpoint === 'save_menu') {
+        const { id_paket, nama_paket, deskripsi, kandungan_gizi, is_edit, komposisi } = payload;
+        if (!id_paket || !nama_paket) throw new Error('ID Paket dan Nama Paket wajib diisi.');
+
+        if (is_edit) {
+          const idx = DB.paket_menu.findIndex(p => p.id_paket === id_paket);
+          if (idx === -1) throw new Error(`Paket menu ${id_paket} tidak ditemukan.`);
+          DB.paket_menu[idx] = { id_paket, nama_paket, deskripsi, kandungan_gizi };
+          DB.detail_menu_bahan = DB.detail_menu_bahan.filter(d => d.id_paket !== id_paket);
+        } else {
+          if (DB.paket_menu.some(p => p.id_paket === id_paket)) {
+            throw new Error(`Duplicate entry '${id_paket}' untuk PRIMARY KEY id_paket.`);
+          }
+          DB.paket_menu.push({ id_paket, nama_paket, deskripsi, kandungan_gizi });
+        }
+
+        let maxDetailId = DB.detail_menu_bahan.reduce((max, item) => Math.max(max, item.id_detail || 0), 0);
+        (komposisi || []).forEach(item => {
+          maxDetailId++;
+          DB.detail_menu_bahan.push({
+            id_detail: maxDetailId,
+            id_paket,
+            id_bahan: item.id_bahan,
+            porsi_komposisi: parseFloat(item.porsi_komposisi)
+          });
+        });
+
+        saveDatabaseToStorage(DB);
+        return { status: 'ok', message: `Paket menu ${id_paket} berhasil disimpan.` };
+      }
+
+      // 3. HAPUS PAKET MENU (CEK FOREIGN KEY CONSTRAINT)
+      if (endpoint === 'delete_menu') {
+        const { id_paket } = payload;
+        const usedInDelivery = DB.pengiriman_harian.some(p => p.id_paket === id_paket);
+        if (usedInDelivery) {
+          throw new Error(`Gagal menghapus ${id_paket}: Masih direferensikan di tabel pengiriman_harian (Foreign Key Constraint).`);
+        }
+        DB.paket_menu = DB.paket_menu.filter(p => p.id_paket !== id_paket);
+        DB.detail_menu_bahan = DB.detail_menu_bahan.filter(d => d.id_paket !== id_paket);
+        saveDatabaseToStorage(DB);
+        return { status: 'ok', message: `Paket menu ${id_paket} berhasil dihapus.` };
+      }
+
+      // 4. TAMBAH PENGIRIMAN HARIAN & POTONG STOK BAHAN BAKU
+      if (endpoint === 'add_delivery') {
+        const { id_pengiriman, id_dapur, id_sekolah, id_guru, id_paket, tgl_pengiriman, porsi_terkirim, status } = payload;
+        if (DB.pengiriman_harian.some(k => k.id_pengiriman === id_pengiriman)) {
+          throw new Error(`ID Pengiriman ${id_pengiriman} sudah ada.`);
+        }
+
+        DB.pengiriman_harian.push({
+          id_pengiriman,
+          id_dapur,
+          id_sekolah,
+          id_guru,
+          id_paket,
+          tgl_pengiriman,
+          porsi_terkirim: parseInt(porsi_terkirim, 10),
+          porsi_diterima: 0,
+          status: status || 'Dikirim',
+          catatan_penerimaan: null
+        });
+
+        // Potong stok bahan baku sesuai komposisi paket menu
+        const komposisi = DB.detail_menu_bahan.filter(d => d.id_paket === id_paket);
+        komposisi.forEach(item => {
+          const bhn = DB.bahan_baku.find(b => b.id_bahan === item.id_bahan);
+          if (bhn) {
+            const pakai = parseFloat(item.porsi_komposisi) * parseInt(porsi_terkirim, 10);
+            bhn.stok = Math.max(0, Number((bhn.stok - pakai).toFixed(2)));
+          }
+        });
+
+        saveDatabaseToStorage(DB);
+        return { status: 'ok', message: `Pengiriman ${id_pengiriman} tersimpan & stok bahan baku otomatis terpotong.` };
+      }
+
+      // 5. VERIFIKASI PENERIMAAN SEKOLAH
+      if (endpoint === 'verify_delivery') {
+        const { id_pengiriman, porsi_diterima, status, catatan_penerimaan } = payload;
+        const item = DB.pengiriman_harian.find(k => k.id_pengiriman === id_pengiriman);
+        if (!item) throw new Error(`Data pengiriman ${id_pengiriman} tidak ditemukan.`);
+
+        item.porsi_diterima = parseInt(porsi_diterima, 10);
+        item.status = status;
+        item.catatan_penerimaan = catatan_penerimaan || null;
+
+        saveDatabaseToStorage(DB);
+        return { status: 'ok', message: `Status penerimaan ${id_pengiriman} berhasil diperbarui.` };
+      }
+
+      // 6. UPDATE ALERGI SISWA
+      if (endpoint === 'update_allergy') {
+        const { id_siswa, id_bahan, riwayat_alergi } = payload;
+        const stu = DB.siswa.find(s => s.id_siswa === id_siswa);
+        if (!stu) throw new Error(`Siswa ${id_siswa} tidak ditemukan.`);
+
+        stu.id_bahan = id_bahan || null;
+        stu.riwayat_alergi = riwayat_alergi || 'Tidak ada';
+
+        saveDatabaseToStorage(DB);
+        return { status: 'ok', message: `Alergi siswa ${id_siswa} berhasil diperbarui.` };
+      }
+
+      // 7. SQL QUERY INTERPRETER (MENDUKUNG SELECT, JOIN, WHERE, LIMIT, UPDATE, DELETE)
+      if (endpoint === 'raw_sql') {
+        return runClientSQLInterpreter(payload.sql || '');
+      }
+
+      throw new Error('Endpoint API tidak dikenal.');
     }
 
-    async function syncFromMySQL(notify = false) {
-      try {
-        const res = await apiCall('load_all');
-        DB = res.data;
-        populateLoginDropdowns();
-        if (currentUser) renderAllViews();
+    function runClientSQLInterpreter(rawSql) {
+      const sql = rawSql.trim().replace(/;+$/, '').trim();
+      if (!sql) throw new Error('Query SQL kosong.');
 
-        const loginBadge = document.getElementById('login-db-status');
-        if (loginBadge) {
-          loginBadge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> MySQL Live Terhubung (${DB.siswa.length} siswa)`;
-          loginBadge.className = 'inline-flex items-center gap-2 font-bold text-emerald-300';
-        }
-        const headerBadge = document.getElementById('mysql-live-badge');
-        if (headerBadge) {
-          headerBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> MySQL Live Terhubung`;
-        }
-        if (notify) showToast('Data berhasil disinkronkan dari database MySQL!');
-      } catch (err) {
-        const loginBadge = document.getElementById('login-db-status');
-        if (loginBadge) {
-          loginBadge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Gagal Konek MySQL: ${err.message}`;
-          loginBadge.className = 'inline-flex items-center gap-2 font-bold text-rose-300';
-        }
-        showToast(err.message, true);
+      // Tangani query JOIN utama bawaan konsol
+      if (/JOIN\s+dapur_sppg/i.test(sql) && /JOIN\s+sekolah_penerima/i.test(sql) && /JOIN\s+paket_menu/i.test(sql)) {
+        const rows = DB.pengiriman_harian.map(p => {
+          const d = DB.dapur_sppg.find(x => x.id_dapur === p.id_dapur) || {};
+          const s = DB.sekolah_penerima.find(x => x.id_sekolah === p.id_sekolah) || {};
+          const m = DB.paket_menu.find(x => x.id_paket === p.id_paket) || {};
+          return {
+            id_pengiriman: p.id_pengiriman,
+            nama_dapur: d.nama_dapur || p.id_dapur,
+            nama_sekolah: s.nama_sekolah || p.id_sekolah,
+            nama_paket: m.nama_paket || p.id_paket,
+            porsi_terkirim: p.porsi_terkirim,
+            porsi_diterima: p.porsi_diterima,
+            status: p.status
+          };
+        });
+        return { status: 'ok', type: 'select', rows };
       }
+
+      // Tangani query JOIN siswa alergi
+      if (/FROM\s+siswa/i.test(sql) && /JOIN\s+sekolah_penerima/i.test(sql)) {
+        let list = DB.siswa;
+        if (/id_bahan\s+IS\s+NOT\s+NULL/i.test(sql)) {
+          list = list.filter(s => s.id_bahan !== null);
+        }
+        const limitMatch = sql.match(/LIMIT\s+(\d+)/i);
+        if (limitMatch) list = list.slice(0, parseInt(limitMatch[1], 10));
+
+        const rows = list.map(s => {
+          const sk = DB.sekolah_penerima.find(x => x.id_sekolah === s.id_sekolah) || {};
+          return {
+            nama_siswa: s.nama_siswa,
+            nama_sekolah: sk.nama_sekolah || s.id_sekolah,
+            riwayat_alergi: s.riwayat_alergi
+          };
+        });
+        return { status: 'ok', type: 'select', rows };
+      }
+
+      // Tangani SELECT umum: SELECT cols FROM table [WHERE ...] [LIMIT n]
+      const selectMatch = sql.match(/^SELECT\s+(.+?)\s+FROM\s+`?([a-zA-Z0-9_]+)`?(?:\s+WHERE\s+(.+?))?(?:\s+LIMIT\s+(\d+))?$/i);
+      if (selectMatch) {
+        const colsRaw = selectMatch[1].trim();
+        const tblName = selectMatch[2].trim();
+        const whereRaw = selectMatch[3];
+        const limitNum = selectMatch[4] ? parseInt(selectMatch[4], 10) : null;
+
+        if (!DB[tblName]) throw new Error(`Tabel '${tblName}' tidak ditemukan di db_sistem_mbg.`);
+        let rows = [...DB[tblName]];
+
+        if (whereRaw) {
+          rows = rows.filter(row => evaluateWhereClause(row, whereRaw));
+        }
+        if (limitNum !== null) {
+          rows = rows.slice(0, limitNum);
+        }
+        if (colsRaw !== '*') {
+          const cols = colsRaw.split(',').map(c => c.trim().replace(/^.*\./, '').replace(/`/g, ''));
+          rows = rows.map(r => {
+            const obj = {};
+            cols.forEach(c => { obj[c] = r[c]; });
+            return obj;
+          });
+        }
+        return { status: 'ok', type: 'select', rows };
+      }
+
+      // Tangani UPDATE table SET col=val WHERE ...
+      const updateMatch = sql.match(/^UPDATE\s+`?([a-zA-Z0-9_]+)`?\s+SET\s+(.+?)(?:\s+WHERE\s+(.+))?$/i);
+      if (updateMatch) {
+        const tblName = updateMatch[1].trim();
+        const setRaw = updateMatch[2].trim();
+        const whereRaw = updateMatch[3];
+        if (!DB[tblName]) throw new Error(`Tabel '${tblName}' tidak ditemukan.`);
+
+        const assignments = setRaw.split(',').map(pair => {
+          const [k, ...vParts] = pair.split('=');
+          return { key: k.trim().replace(/`/g, ''), val: parseSqlLiteral(vParts.join('=').trim()) };
+        });
+
+        let affected = 0;
+        DB[tblName].forEach(row => {
+          if (!whereRaw || evaluateWhereClause(row, whereRaw)) {
+            assignments.forEach(a => { row[a.key] = a.val; });
+            affected++;
+          }
+        });
+        saveDatabaseToStorage(DB);
+        return { status: 'ok', type: 'exec', affected };
+      }
+
+      // Tangani DELETE FROM table WHERE ...
+      const deleteMatch = sql.match(/^DELETE\s+FROM\s+`?([a-zA-Z0-9_]+)`?(?:\s+WHERE\s+(.+))?$/i);
+      if (deleteMatch) {
+        const tblName = deleteMatch[1].trim();
+        const whereRaw = deleteMatch[2];
+        if (!DB[tblName]) throw new Error(`Tabel '${tblName}' tidak ditemukan.`);
+
+        const before = DB[tblName].length;
+        DB[tblName] = whereRaw
+          ? DB[tblName].filter(row => !evaluateWhereClause(row, whereRaw))
+          : [];
+        const affected = before - DB[tblName].length;
+        saveDatabaseToStorage(DB);
+        return { status: 'ok', type: 'exec', affected };
+      }
+
+      throw new Error('Sintaks SQL tidak didukung oleh simulator browser. Gunakan SELECT, UPDATE, atau DELETE standar.');
+    }
+
+    function parseSqlLiteral(str) {
+      if (/^NULL$/i.test(str)) return null;
+      if ((str.startsWith("'") && str.endsWith("'")) || (str.startsWith('"') && str.endsWith('"'))) {
+        return str.slice(1, -1);
+      }
+      if (!isNaN(str) && str !== '') return Number(str);
+      return str;
+    }
+
+    function evaluateWhereClause(row, whereStr) {
+      const mNull = whereStr.match(/`?([a-zA-Z0-9_.]+)`?\s+IS\s+(NOT\s+)?NULL/i);
+      if (mNull) {
+        const col = mNull[1].replace(/^.*\./, '');
+        const isNot = Boolean(mNull[2]);
+        return isNot ? row[col] !== null : row[col] === null;
+      }
+      const mOp = whereStr.match(/`?([a-zA-Z0-9_.]+)`?\s*(=|!=|<>|>|<|>=|<=|LIKE)\s*(.+)/i);
+      if (!mOp) return true;
+      const col = mOp[1].replace(/^.*\./, '');
+      const op = mOp[2].toUpperCase();
+      const target = parseSqlLiteral(mOp[3].trim());
+      const actual = row[col];
+
+      if (op === '=') return actual == target;
+      if (op === '!=' || op === '<>') return actual != target;
+      if (op === '>') return Number(actual) > Number(target);
+      if (op === '<') return Number(actual) < Number(target);
+      if (op === '>=') return Number(actual) >= Number(target);
+      if (op === '<=') return Number(actual) <= Number(target);
+      if (op === 'LIKE') {
+        const pattern = String(target).replace(/%/g, '.*').replace(/_/g, '.');
+        return new RegExp(`^${pattern}$`, 'i').test(String(actual ?? ''));
+      }
+      return true;
     }
 
     // =========================================================================
@@ -885,7 +1299,7 @@
         const nisn = document.getElementById('login-siswa-nisn').value.trim();
         const stu = DB.siswa.find(s => s.nisn === nisn || s.id_siswa.toLowerCase() === nisn.toLowerCase());
         if (!stu) {
-          showToast('NISN siswa tidak ditemukan di database MySQL!', true);
+          showToast('NISN siswa tidak ditemukan di database!', true);
           return;
         }
         enterApp({ role: 'siswa', id: stu.id_siswa, label: `${stu.nama_siswa} (Kelas ${stu.kelas} • NISN ${stu.nisn})` });
@@ -1132,7 +1546,7 @@
           status: 'Dikirim'
         });
         showToast(res.message);
-        await syncFromMySQL(false);
+        renderAllViews();
       } catch (err) {
         showToast(err.message, true);
       }
@@ -1172,7 +1586,7 @@
         });
         closeVerifyModal();
         showToast(res.message);
-        await syncFromMySQL(false);
+        renderAllViews();
       } catch (err) {
         showToast(err.message, true);
       }
@@ -1199,11 +1613,6 @@
     function renderCorridorListOnly() {
       const listEl = document.getElementById('corridor-list');
       if (!listEl) return;
-      if (!DB.sekolah_penerima || DB.sekolah_penerima.length === 0) {
-        listEl.innerHTML = '<div class="p-3 text-xs text-slate-500">Menunggu sinkronisasi data dari MySQL...</div>';
-        return;
-      }
-
       listEl.innerHTML = DB.sekolah_penerima.map((skl, idx) => {
         const dpr = DB.dapur_sppg.find(d => d.id_dapur === skl.id_dapur) || {
           id_dapur: skl.id_dapur,
@@ -1332,11 +1741,6 @@
       if (!mapLayerGroup) mapLayerGroup = LMap.layerGroup().addTo(mapInstance);
       mapLayerGroup.clearLayers();
 
-      if (!DB.sekolah_penerima || DB.sekolah_penerima.length === 0) {
-        setMapStatus('Menunggu data MySQL...');
-        return;
-      }
-
       let countRendered = 0;
 
       DB.sekolah_penerima.forEach((skl, idx) => {
@@ -1416,7 +1820,7 @@
     }
 
     // =========================================================================
-    // MANAJEMEN MENU CRUD (TERHUBUNG LANGSUNG KE MYSQL)
+    // MANAJEMEN MENU CRUD
     // =========================================================================
     function renderMenuSection() {
       const cardsEl = document.getElementById('paket-menu-cards');
@@ -1440,7 +1844,7 @@
               ${isAdmin ? `
                 <div class="flex gap-1.5">
                   <button type="button" onclick="editMenuForm('${p.id_paket}')" class="px-2.5 py-1 rounded-lg bg-[#3d85c6] text-white text-xs font-bold">Edit</button>
-                  <button type="button" onclick="deleteMenuFromMySQL('${p.id_paket}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">Hapus</button>
+                  <button type="button" onclick="deleteMenuFromDB('${p.id_paket}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">Hapus</button>
                 </div>
               ` : ''}
             </div>
@@ -1511,7 +1915,7 @@
       switchTab('menu');
     }
 
-    async function saveMenuToMySQL(e) {
+    async function saveMenuToDB(e) {
       e.preventDefault();
       const rows = Array.from(document.getElementById('menu-ingredients-container').children);
       const komposisi = rows.map(r => ({
@@ -1529,19 +1933,19 @@
           komposisi
         });
         showToast(res.message);
-        await syncFromMySQL(false);
+        renderAllViews();
         resetMenuForm();
       } catch (err) {
         showToast(err.message, true);
       }
     }
 
-    async function deleteMenuFromMySQL(idPaket) {
-      if (!confirm(`Hapus ${idPaket} secara permanen dari tabel paket_menu di MySQL?`)) return;
+    async function deleteMenuFromDB(idPaket) {
+      if (!confirm(`Hapus ${idPaket} secara permanen dari tabel paket_menu?`)) return;
       try {
         const res = await apiCall('delete_menu', { id_paket: idPaket });
         showToast(res.message);
-        await syncFromMySQL(false);
+        renderAllViews();
       } catch (err) {
         showToast(err.message, true);
       }
@@ -1655,7 +2059,7 @@
     }
 
     // =========================================================================
-    // DATA 750 SISWA & UPDATE ALERGI KE MYSQL
+    // DATA 750 SISWA & UPDATE ALERGI
     // =========================================================================
     function renderSiswaFilters() {
       const sel = document.getElementById('filter-siswa-sekolah');
@@ -1706,7 +2110,7 @@
       try {
         const res = await apiCall('update_allergy', { id_siswa: idSiswa, id_bahan: idBahan, riwayat_alergi: riwayat });
         showToast(res.message);
-        await syncFromMySQL(false);
+        renderAllViews();
       } catch (err) {
         showToast(err.message, true);
       }
@@ -1727,7 +2131,7 @@
         const res = await apiCall('raw_sql', { sql });
         if (res.type === 'select') {
           playSound('success');
-          statusEl.textContent = `Berhasil menampilkan ${res.rows.length} baris dari MySQL.`;
+          statusEl.textContent = `Berhasil menampilkan ${res.rows.length} baris dari db_sistem_mbg.`;
           if (res.rows.length === 0) {
             resBox.innerHTML = '<div class="p-4 text-xs text-slate-500">Hasil query kosong (0 baris).</div>';
             return;
@@ -1746,8 +2150,8 @@
         } else {
           showToast(`Query dieksekusi! Baris terpengaruh: ${res.affected}`);
           statusEl.textContent = `Query dieksekusi! Baris terpengaruh: ${res.affected}`;
-          resBox.innerHTML = '<div class="p-4 text-xs font-bold text-emerald-700">Perubahan berhasil ditulis langsung ke database MySQL.</div>';
-          await syncFromMySQL(false);
+          resBox.innerHTML = '<div class="p-4 text-xs font-bold text-emerald-700">Perubahan berhasil ditulis ke database lokal.</div>';
+          renderAllViews();
         }
       } catch (err) {
         playSound('error');
@@ -1759,8 +2163,8 @@
     // Inisialisasi saat halaman dimuat
     window.addEventListener('DOMContentLoaded', () => {
       updateMuteButtonsUI();
+      populateLoginDropdowns();
       animateLoginEntrance();
-      syncFromMySQL(false);
     });
   </script>
 </body>
