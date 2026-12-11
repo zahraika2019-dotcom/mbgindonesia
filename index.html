@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -276,8 +275,8 @@
       <section id="tab-dashboard" class="tab-panel space-y-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-cards"></div>
 
-        <div id="student-portal-box" class="hidden bg-white rounded-2xl p-6 border-2 border-[#3d85c6] shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#a2c4c9] pb-4 mb-4">
+        <div id="student-portal-box" class="hidden bg-white rounded-2xl p-6 border-2 border-[#3d85c6] shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#a2c4c9] pb-4">
             <div>
               <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#073763] text-white">Kartu Penerima Manfaat MBG</span>
               <h3 id="stu-card-name" class="text-xl font-extrabold text-[#073763] mt-2">-</h3>
@@ -286,6 +285,8 @@
             <div id="stu-allergy-alert" class="px-4 py-3 rounded-xl text-xs font-bold"></div>
           </div>
           <div id="stu-today-menu" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          <!-- RATING SPPG KHUSUS LOGIN SISWA -->
+          <div id="stu-sppg-rating-box" class="pt-4 border-t border-[#a2c4c9]"></div>
         </div>
 
         <div id="admin-delivery-box" class="bg-white rounded-2xl p-5 border border-[#a2c4c9] shadow-sm">
@@ -376,7 +377,7 @@
 
             <div id="calc-ingredients-list" class="space-y-2.5"></div>
 
-            <div class="flex flex-wrap gap-2 pt-2">
+            <div id="calc-action-buttons" class="flex flex-wrap gap-2 pt-2">
               <button type="button" onclick="addCalcRow()" class="px-3.5 py-2 rounded-xl border border-[#3d85c6] text-[#073763] hover:bg-[#eef5f9] text-xs font-bold">
                 <i class="fa-solid fa-plus mr-1"></i> Tambah Bahan Baku
               </button>
@@ -728,7 +729,8 @@
           { id_pengiriman: 'KRM-20261205-14', id_dapur: 'DPR-14', id_sekolah: 'SKL-14', id_guru: 'GRU-14', id_paket: 'PKT-04', tgl_pengiriman: '2026-12-05', porsi_terkirim: 50, porsi_diterima: 50, status: 'Diterima Lengkap', catatan_penerimaan: 'Diterima tepat waktu' },
           { id_pengiriman: 'KRM-20261205-15', id_dapur: 'DPR-15', id_sekolah: 'SKL-15', id_guru: 'GRU-15', id_paket: 'PKT-05', tgl_pengiriman: '2026-12-05', porsi_terkirim: 50, porsi_diterima: 0, status: 'Belum Terkirim', catatan_penerimaan: null }
         ],
-        siswa: generate750Students()
+        siswa: generate750Students(),
+        rating_sppg: []
       };
     }
 
@@ -738,6 +740,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.siswa) && parsed.siswa.length > 0) {
+            if (!Array.isArray(parsed.rating_sppg)) parsed.rating_sppg = [];
             return parsed;
           }
         }
@@ -897,6 +900,7 @@
     let mapInstance = null;
     let mapLayerGroup = null;
     let nutritionChartInstance = null;
+    let selectedSppgRating = 5;
 
     const NUTRISI_PER_100 = {
       'BHN-01': { kkal: 130, protein: 2.7, karbo: 28.0, lemak: 0.3 },
@@ -1061,9 +1065,12 @@
         return { status: 'ok', message: `Status penerimaan ${id_pengiriman} berhasil diperbarui.` };
       }
 
-      // 6. UPDATE ALERGI SISWA
+      // 6. UPDATE ALERGI SISWA (DIBATASI AGAR SISWA HANYA BISA MENGEDIT DIRINYA SENDIRI)
       if (endpoint === 'update_allergy') {
         const { id_siswa, id_bahan, riwayat_alergi } = payload;
+        if (currentUser && currentUser.role === 'siswa' && currentUser.id !== id_siswa) {
+          throw new Error('Akses ditolak: Siswa tidak diizinkan mengubah data alergi siswa lain.');
+        }
         const stu = DB.siswa.find(s => s.id_siswa === id_siswa);
         if (!stu) throw new Error(`Siswa ${id_siswa} tidak ditemukan.`);
 
@@ -1072,6 +1079,28 @@
 
         saveDatabaseToStorage(DB);
         return { status: 'ok', message: `Alergi siswa ${id_siswa} berhasil diperbarui.` };
+      }
+
+      // 6B. SIMPAN RATING SPPG DARI SISWA
+      if (endpoint === 'rate_sppg') {
+        const { id_siswa, id_dapur, rating, ulasan } = payload;
+        if (!Array.isArray(DB.rating_sppg)) DB.rating_sppg = [];
+        const existingIdx = DB.rating_sppg.findIndex(r => r.id_siswa === id_siswa && r.id_dapur === id_dapur);
+        const record = {
+          id_rating: existingIdx >= 0 ? DB.rating_sppg[existingIdx].id_rating : `RTG-${Date.now()}`,
+          id_siswa,
+          id_dapur,
+          rating: Number(rating),
+          ulasan: ulasan || '',
+          tanggal: new Date().toISOString().slice(0, 10)
+        };
+        if (existingIdx >= 0) {
+          DB.rating_sppg[existingIdx] = record;
+        } else {
+          DB.rating_sppg.push(record);
+        }
+        saveDatabaseToStorage(DB);
+        return { status: 'ok', message: `Rating ${rating} bintang untuk ${id_dapur} berhasil disimpan!` };
       }
 
       // 7. SQL QUERY INTERPRETER (MENDUKUNG SELECT, JOIN, WHERE, LIMIT, UPDATE, DELETE)
@@ -1408,10 +1437,13 @@
       const adminBox = document.getElementById('admin-delivery-box');
       const stuBox = document.getElementById('student-portal-box');
       const menuCrudCard = document.getElementById('menu-crud-card');
+      const calcActionBtns = document.getElementById('calc-action-buttons');
 
       adminBox.classList.toggle('hidden', currentUser.role !== 'admin');
       stuBox.classList.toggle('hidden', currentUser.role !== 'siswa');
       if (menuCrudCard) menuCrudCard.classList.toggle('hidden', currentUser.role !== 'admin');
+      // Sembunyikan tombol Tambah Bahan Baku di Kalkulator jika login sebagai siswa
+      if (calcActionBtns) calcActionBtns.classList.toggle('hidden', currentUser.role === 'siswa');
 
       if (currentUser.role === 'admin') {
         const selSkl = document.getElementById('del-sekolah');
@@ -1433,6 +1465,7 @@
       if (currentUser.role === 'siswa') {
         const stu = DB.siswa.find(s => s.id_siswa === currentUser.id);
         const skl = DB.sekolah_penerima.find(x => x.id_sekolah === stu.id_sekolah);
+        const dpr = skl ? DB.dapur_sppg.find(d => d.id_dapur === skl.id_dapur) : null;
         const krm = DB.pengiriman_harian.filter(x => x.id_sekolah === stu.id_sekolah).slice(-1)[0];
         const pkt = krm ? DB.paket_menu.find(x => x.id_paket === krm.id_paket) : DB.paket_menu[0];
 
@@ -1474,6 +1507,80 @@
             </p>
           </div>
         `;
+
+        // Render form rating SPPG untuk siswa
+        const idDapur = dpr ? dpr.id_dapur : (skl ? skl.id_dapur : 'DPR-01');
+        const namaDapur = dpr ? dpr.nama_dapur : `Dapur ${idDapur}`;
+        const ratingsForDapur = (DB.rating_sppg || []).filter(r => r.id_dapur === idDapur);
+        const myRatingObj = ratingsForDapur.find(r => r.id_siswa === stu.id_siswa);
+        selectedSppgRating = myRatingObj ? myRatingObj.rating : 5;
+        const avgRating = ratingsForDapur.length > 0
+          ? (ratingsForDapur.reduce((acc, r) => acc + r.rating, 0) / ratingsForDapur.length).toFixed(1)
+          : null;
+
+        document.getElementById('stu-sppg-rating-box').innerHTML = `
+          <div class="bg-[#eef5f9] p-4 rounded-xl border border-[#a2c4c9]">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h4 class="font-bold text-sm text-[#073763]">
+                  <i class="fa-solid fa-star text-amber-500 mr-1.5"></i>Penilaian &amp; Rating Dapur SPPG (${namaDapur})
+                </h4>
+                <p class="text-[11px] text-slate-600">Berikan penilaianmu terhadap rasa, kebersihan, dan kualitas makanan dari ${namaDapur}.</p>
+              </div>
+              <div class="px-3 py-1.5 rounded-lg bg-white border border-[#a2c4c9] text-xs font-bold text-[#073763]">
+                ${avgRating ? `Rata-rata SPPG: <span class="text-amber-600">${avgRating} / 5.0</span> (${ratingsForDapur.length} ulasan)` : 'Belum ada rating untuk SPPG ini'}
+              </div>
+            </div>
+            <form onsubmit="submitSppgRating(event, '${idDapur}')" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div class="flex items-center gap-1 bg-white px-3 py-2 rounded-xl border border-[#a2c4c9]" id="sppg-star-buttons">
+                ${[1, 2, 3, 4, 5].map(star => `
+                  <button type="button" onclick="setSppgStar(${star})" class="text-lg transition hover:scale-110 ${star <= selectedSppgRating ? 'text-amber-400' : 'text-slate-300'}" title="${star} Bintang">
+                    <i class="fa-solid fa-star"></i>
+                  </button>
+                `).join('')}
+                <span id="sppg-star-label" class="ml-2 text-xs font-bold text-[#073763]">${selectedSppgRating}/5</span>
+              </div>
+              <input type="text" id="sppg-rating-comment" value="${myRatingObj ? myRatingObj.ulasan : ''}" placeholder="Tulis masukan singkat untuk dapur SPPG (opsional)..." class="flex-1 rounded-xl border border-[#a2c4c9] bg-white px-3.5 py-2 text-xs focus:outline-none focus:border-[#3d85c6]" />
+              <button type="submit" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap">
+                <i class="fa-solid fa-paper-plane mr-1"></i> ${myRatingObj ? 'Perbarui Rating' : 'Kirim Rating'}
+              </button>
+            </form>
+          </div>
+        `;
+      }
+    }
+
+    function setSppgStar(val) {
+      selectedSppgRating = val;
+      const btns = document.querySelectorAll('#sppg-star-buttons button');
+      btns.forEach((btn, idx) => {
+        if (idx + 1 <= val) {
+          btn.classList.remove('text-slate-300');
+          btn.classList.add('text-amber-400');
+        } else {
+          btn.classList.remove('text-amber-400');
+          btn.classList.add('text-slate-300');
+        }
+      });
+      const lbl = document.getElementById('sppg-star-label');
+      if (lbl) lbl.textContent = `${val}/5`;
+    }
+
+    async function submitSppgRating(e, idDapur) {
+      e.preventDefault();
+      if (!currentUser || currentUser.role !== 'siswa') return;
+      const ulasan = document.getElementById('sppg-rating-comment').value.trim();
+      try {
+        const res = await apiCall('rate_sppg', {
+          id_siswa: currentUser.id,
+          id_dapur: idDapur,
+          rating: selectedSppgRating,
+          ulasan
+        });
+        showToast(res.message);
+        renderRoleSpecificDashboard();
+      } catch (err) {
+        showToast(err.message, true);
       }
     }
 
@@ -1960,8 +2067,9 @@
       DB.paket_menu.forEach(p => {
         sel.innerHTML += `<option value="${p.id_paket}">${p.id_paket} — ${p.nama_paket}</option>`;
       });
-      if (document.getElementById('calc-ingredients-list').children.length === 0 && DB.paket_menu.length > 0) {
-        loadPaketToCalc(DB.paket_menu[0].id_paket);
+      if (DB.paket_menu.length > 0) {
+        const activeVal = sel.value || DB.paket_menu[0].id_paket;
+        loadPaketToCalc(activeVal);
       }
     }
 
@@ -1975,14 +2083,19 @@
     }
 
     function addCalcRow(idBahan = 'BHN-01', gram = 100) {
+      if (currentUser && currentUser.role === 'siswa' && arguments.length === 0) {
+        showToast('Siswa tidak diizinkan menambah bahan baku.', true);
+        return;
+      }
+      const isStudent = currentUser && currentUser.role === 'siswa';
       const list = document.getElementById('calc-ingredients-list');
       const div = document.createElement('div');
       div.className = 'flex items-center gap-2 bg-[#eef5f9] p-2.5 rounded-xl border border-[#a2c4c9]';
       const opts = DB.bahan_baku.map(b => `<option value="${b.id_bahan}" ${b.id_bahan === idBahan ? 'selected' : ''}>${b.nama_bahan} (${b.satuan})</option>`).join('');
       div.innerHTML = `
-        <select onchange="recalculateNutrition()" class="calc-bhn flex-1 rounded-lg border border-[#a2c4c9] bg-white px-3 py-1.5 text-xs font-semibold">${opts}</select>
-        <input type="number" oninput="recalculateNutrition()" value="${gram}" min="1" class="calc-gram w-24 rounded-lg border border-[#a2c4c9] bg-white px-3 py-1.5 text-xs font-bold text-right" />
-        <button type="button" onclick="this.parentElement.remove(); recalculateNutrition();" class="text-rose-600 px-2 text-xs"><i class="fa-solid fa-trash"></i></button>
+        <select onchange="recalculateNutrition()" ${isStudent ? 'disabled' : ''} class="calc-bhn flex-1 rounded-lg border border-[#a2c4c9] bg-white px-3 py-1.5 text-xs font-semibold ${isStudent ? 'opacity-80 cursor-not-allowed' : ''}">${opts}</select>
+        <input type="number" oninput="recalculateNutrition()" value="${gram}" min="1" ${isStudent ? 'readonly' : ''} class="calc-gram w-24 rounded-lg border border-[#a2c4c9] bg-white px-3 py-1.5 text-xs font-bold text-right ${isStudent ? 'opacity-80 cursor-not-allowed' : ''}" />
+        ${isStudent ? '' : `<button type="button" onclick="this.parentElement.remove(); recalculateNutrition();" class="text-rose-600 px-2 text-xs"><i class="fa-solid fa-trash"></i></button>`}
       `;
       list.appendChild(div);
       recalculateNutrition();
@@ -2079,31 +2192,38 @@
       if (fAlg === 'ALERGI') list = list.filter(s => s.id_bahan);
       if (q) list = list.filter(s => s.nama_siswa.toLowerCase().includes(q) || s.nisn.includes(q));
 
+      const isStudentRole = currentUser && currentUser.role === 'siswa';
       const tbody = document.getElementById('table-siswa-body');
       tbody.innerHTML = list.slice(0, 150).map(s => {
         const skl = DB.sekolah_penerima.find(x => x.id_sekolah === s.id_sekolah);
+        const canEditAllergy = !isStudentRole || (currentUser.id === s.id_siswa);
         const bhnOpts = `<option value="">Tidak ada alergi</option>` + DB.bahan_baku.map(b =>
           `<option value="${b.id_bahan}" ${s.id_bahan === b.id_bahan ? 'selected' : ''}>Alergi ${b.nama_bahan}</option>`
         ).join('');
 
+        const allergyCell = canEditAllergy
+          ? `<select onchange="updateSiswaAllergy('${s.id_siswa}', this)" class="rounded-lg border px-2 py-1 text-xs font-semibold ${s.id_bahan ? 'bg-rose-50 border-rose-300 text-rose-800' : 'border-[#a2c4c9]'}">${bhnOpts}</select>`
+          : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold ${s.id_bahan ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-slate-50 border-slate-200 text-slate-600'}"><i class="fa-solid fa-lock text-[10px] opacity-60"></i>${s.riwayat_alergi || 'Tidak ada'}</span>`;
+
         return `
-          <tr class="hover:bg-[#eef5f9]">
+          <tr class="hover:bg-[#eef5f9] ${isStudentRole && currentUser.id === s.id_siswa ? 'bg-[#eef5f9]/80' : ''}">
             <td class="p-3 font-mono font-bold text-[#073763]">${s.id_siswa}</td>
             <td class="p-3 font-mono">${s.nisn}</td>
-            <td class="p-3 font-bold">${s.nama_siswa}</td>
+            <td class="p-3 font-bold">${s.nama_siswa} ${isStudentRole && currentUser.id === s.id_siswa ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-[#073763] text-white text-[10px]">Anda</span>' : ''}</td>
             <td class="p-3">${s.kelas}</td>
             <td class="p-3">${skl ? skl.nama_sekolah : s.id_sekolah}</td>
-            <td class="p-3">
-              <select onchange="updateSiswaAllergy('${s.id_siswa}', this)" class="rounded-lg border px-2 py-1 text-xs font-semibold ${s.id_bahan ? 'bg-rose-50 border-rose-300 text-rose-800' : 'border-[#a2c4c9]'}">
-                ${bhnOpts}
-              </select>
-            </td>
+            <td class="p-3">${allergyCell}</td>
           </tr>
         `;
       }).join('');
     }
 
     async function updateSiswaAllergy(idSiswa, selectEl) {
+      if (currentUser && currentUser.role === 'siswa' && currentUser.id !== idSiswa) {
+        showToast('Anda tidak diizinkan mengedit alergi siswa lain.', true);
+        renderSiswaTable();
+        return;
+      }
       const idBahan = selectEl.value;
       const bhn = DB.bahan_baku.find(b => b.id_bahan === idBahan);
       const riwayat = bhn ? `Alergi ${bhn.nama_bahan.toLowerCase()}` : 'Tidak ada';
